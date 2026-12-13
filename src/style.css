@@ -1,0 +1,1210 @@
+/*
+ * Each colour is written as light-dark(light value, dark value). Which one
+ * applies follows color-scheme: the system setting by default, or the theme
+ * the user picked, which sets data-theme on the root element.
+ */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f6f5f1, #17191d);
+  --card: light-dark(#ffffff, #22252b);
+  --text: light-dark(#22252b, #eceae4);
+  --text-soft: light-dark(#5b616e, #a9aebb);
+  --line: light-dark(#d9d6cc, #3a3f4a);
+  --accent: light-dark(#2f5f8a, #7fb2e0);
+  --accent-text: light-dark(#ffffff, #10202e);
+  --warning-background: light-dark(#fff6dc, #3a3115);
+  --warning-line: light-dark(#e0b84a, #9c7d24);
+  --check-background: light-dark(#e4eefb, #1c2c40);
+  --check-line: light-dark(#6f9bd1, #4a74a8);
+  --standalone-background: light-dark(#e6f4ea, #1b3324);
+  --standalone-line: light-dark(#6aa77e, #4f8a62);
+  --error: light-dark(#a3321f, #f0907d);
+  --error-background: light-dark(#fdeae6, #3d1f1a);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    "Noto Sans JP",
+    "Noto Sans SC",
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 4px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.switch {
+  position: relative;
+  display: flex;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.switch button {
+  position: relative;
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 250ms ease;
+}
+
+.switch button[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* One coloured block behind the pressed button, slid across by
+   src/switchHighlight.ts when another button is pressed. */
+.switch-highlight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--accent);
+  transition:
+    transform 250ms ease,
+    width 250ms ease;
+}
+
+.switch-highlight.no-slide {
+  transition: none;
+}
+
+.switch button:focus-visible {
+  outline-offset: -3px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.intro,
+.hint {
+  margin: 0 0 12px;
+  color: var(--text-soft);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.slot {
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.slot.drag-over {
+  border-color: var(--accent);
+}
+
+.slot label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.slot input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+}
+
+.slot-status {
+  margin: 6px 0 0;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.slot-status.error,
+.save-status.error,
+.field-error {
+  color: var(--error);
+}
+
+.field-error {
+  margin: 6px 0 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+}
+
+.pronunciation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-bottom: 4px;
+}
+
+.pronunciation-row .check {
+  margin-bottom: 0;
+}
+
+#generate-error {
+  margin: 0 0 12px;
+}
+
+.tolerance-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tolerance-row span:empty {
+  display: none;
+}
+
+#tolerance {
+  width: 7rem;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+#result-status {
+  margin: 0 0 12px;
+}
+
+.save-status {
+  margin: 8px 0 0;
+  color: var(--text-soft);
+}
+
+.message {
+  border: 1px solid;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.warning {
+  background: var(--warning-background);
+  border-color: var(--warning-line);
+}
+
+.check-request {
+  background: var(--check-background);
+  border-color: var(--check-line);
+}
+
+.message summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.message p {
+  margin: 8px 0 0;
+}
+
+.same-file-warning {
+  margin: 12px 0 0;
+}
+
+.same-file-warning p {
+  margin: 0;
+}
+
+.message ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+button.secondary {
+  min-height: 44px;
+  margin: 8px 0 4px;
+  padding: 8px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--check-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#open-install,
+#open-help,
+#open-settings {
+  margin: 0;
+}
+
+/* A square button holding only an icon, as large as other buttons to tap. */
+button.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
+button.icon-button svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+#download,
+#confirm-proceed,
+#romaji-proceed,
+#close-help,
+#close-install,
+#settings-save {
+  min-height: 44px;
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.result-actions[hidden],
+.edit-bar[hidden],
+.manual-edit[hidden] {
+  display: none;
+}
+
+/* Stays in view while the page scrolls, so the buttons are always in reach. */
+.edit-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 12px;
+  padding: 8px 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.edit-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A fixed height, so the lyrics below do not jump as the hint changes length
+   while lines are selected. */
+.edit-bar p {
+  flex: 1 1 100%;
+  height: 3lh;
+  margin: 0;
+  overflow-y: auto;
+}
+
+/* On a phone the longest hint takes five lines. */
+@media (max-width: 40rem) {
+  .edit-bar p {
+    height: 5lh;
+  }
+}
+
+.edit-bar button.secondary {
+  margin: 0;
+}
+
+button.secondary[aria-pressed="true"] {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+button.secondary:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* A left-out line in a warning, which finds the line in the preview. */
+.link-button {
+  padding: 2px 0;
+  font: inherit;
+  text-align: left;
+  color: var(--accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#preview,
+#maker-preview {
+  max-height: 24rem;
+  overflow: auto;
+  margin: 12px 0 0;
+  padding: 8px;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, "Noto Sans Mono CJK JP", monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Each block is the lines that share a timestamp. Blocks look the same in
+ * View and Simple edit, so switching modes does not move the lyrics around.
+ */
+.lrc-block {
+  display: block;
+  width: 100%;
+  padding: 2px 6px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.lrc-line {
+  display: block;
+  white-space: pre-wrap;
+}
+
+button.lrc-block {
+  cursor: pointer;
+}
+
+/* A line that can be clicked looks the same as one that cannot. */
+button.lrc-line {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* With a left-out line picked, the whole original line is a place to pair. */
+.lrc-block.target:hover {
+  background: var(--card);
+  border-color: var(--accent);
+}
+
+.lrc-block.editable:not(.target) button.lrc-line.partner:hover,
+.lrc-block.editable:not(.target) button.lrc-line.pickable:hover {
+  background: var(--card);
+}
+
+.lrc-line.selected {
+  background: var(--check-background);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.lrc-block.left-out {
+  margin: 2px 0;
+  background: var(--warning-background);
+  border: 1px dashed var(--warning-line);
+}
+
+.lrc-block.notice {
+  margin: 2px 0;
+  background: var(--check-background);
+  border: 1px dashed var(--check-line);
+}
+
+/* A line marked by hand as standing alone, with no partner. */
+.lrc-block.standalone {
+  margin: 2px 0;
+  background: var(--standalone-background);
+  border: 1px solid var(--standalone-line);
+}
+
+.lrc-block.left-out.selected,
+.lrc-block.notice.selected,
+.lrc-block.standalone.selected {
+  border: 2px solid var(--accent);
+}
+
+.block-tag {
+  display: block;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-soft);
+}
+
+/* Blinks twice on a line found from a warning, once the scroll has landed. */
+.lrc-block.flash {
+  animation: flash 0.5s ease-in-out 0.3s 2;
+}
+
+@keyframes flash {
+  50% {
+    background: var(--check-background);
+    border-color: var(--accent);
+  }
+}
+
+.example-offer[hidden],
+.guide[hidden] {
+  display: none;
+}
+
+.example-offer .hint {
+  margin: 0;
+}
+
+.guide {
+  margin: 12px 0 0;
+}
+
+.guide ol {
+  margin: 8px 0 0;
+  padding-left: 22px;
+}
+
+.guide li + li {
+  margin-top: 4px;
+}
+
+/* A before and after picture of a pairing, drawn like the preview. */
+.guide-example {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.guide-step {
+  padding: 6px;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, "Noto Sans Mono CJK JP", monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.guide-label {
+  display: block;
+  margin: 0 0 4px 6px;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.lrc-block.just-paired {
+  background: var(--check-background);
+  border-color: var(--check-line);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Windows grow in from slightly smaller while the page behind dims, and
+   shrink and fade the same way when they close. A closed window starts small
+   and see-through; display and overlay are kept until the closing fade ends,
+   so the window does not vanish at once. */
+dialog {
+  max-width: min(28rem, calc(100vw - 32px));
+  padding: 20px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+dialog[open]::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+/* Where an opening window starts from, so it has something to grow from. */
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch button,
+  .switch-highlight,
+  dialog,
+  dialog::backdrop {
+    transition: none;
+  }
+}
+
+dialog h2 {
+  margin-top: 0;
+}
+
+#help-dialog {
+  max-width: min(36rem, calc(100vw - 32px));
+}
+
+#help-dialog h2 {
+  margin-bottom: 0;
+}
+
+#settings-dialog h3 {
+  margin: 16px 0 4px;
+  font-size: 1rem;
+}
+
+#settings-dialog .hint {
+  margin: 4px 0 16px;
+}
+
+#help-dialog h3 {
+  margin: 16px 0 4px;
+  font-size: 1rem;
+}
+
+#help-dialog ol,
+#help-dialog ul {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+#help-dialog .hint {
+  margin: 16px 0 4px;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialog-actions button.secondary {
+  margin: 0;
+}
+
+.manual-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.manual-edit .hint {
+  margin: 0;
+}
+
+#manual-editor {
+  width: 100%;
+  height: 24rem;
+  resize: vertical;
+  padding: 8px;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, "Noto Sans Mono CJK JP", monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.format-error {
+  background: var(--error-background);
+  border-color: var(--error);
+}
+
+.format-fine {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* Each problem shows the line as written, so the slip can be spotted. */
+#format-problems li code {
+  display: block;
+  white-space: pre-wrap;
+  font-family: ui-monospace, Consolas, "Noto Sans Mono CJK JP", monospace;
+  font-size: 0.85rem;
+}
+
+/* The confirm window's text may hold two paragraphs split by a blank line. */
+#confirm-body {
+  white-space: pre-line;
+}
+
+/* The page switch at the top left, with its two buttons stacked. */
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.switch.vertical {
+  flex-direction: column;
+}
+
+.switch.vertical button {
+  min-height: 36px;
+  padding: 4px 14px;
+}
+
+.switch.vertical .switch-highlight {
+  right: 0;
+  bottom: auto;
+  transition:
+    transform 250ms ease,
+    height 250ms ease;
+}
+
+#open-help[hidden] {
+  display: none;
+}
+
+/* The first-visit window: one large button for each page. */
+.chooser-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chooser-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--check-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.chooser-option:hover {
+  background: var(--check-background);
+}
+
+.chooser-option span {
+  color: var(--text-soft);
+}
+
+#page-chooser .hint {
+  margin: 0;
+}
+
+/* The lyric maker: a time box and a words box side by side on each row. */
+.maker-columns,
+.maker-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 44px;
+  gap: 8px;
+  align-items: center;
+}
+
+.maker-columns {
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 4px;
+}
+
+#maker-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Title, artist, album and author: a name and a box on each line. */
+.maker-tags {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.maker-tags label {
+  font-weight: 600;
+}
+
+.maker-tags input,
+.maker-row input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.maker-row .maker-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.maker-tags + .hint {
+  margin-top: 4px;
+}
+
+.maker-row input.invalid {
+  background: var(--error-background);
+  border-color: var(--error);
+}
+
+.maker-row button.maker-remove {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.maker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#maker-save {
+  min-height: 44px;
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* A file choice drawn as a button; the real file box is hidden inside it. */
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  min-height: 44px;
+  padding: 8px 18px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--check-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.file-button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Choosing how to time the lyrics, and importing a file, above both modes. */
+#maker-clear {
+  margin: 0 0 0 auto;
+}
+
+/* Stays in view while the page scrolls, like the merger's edit bar, so
+   switching mode, importing and clearing are always in reach. */
+.maker-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  padding: 8px 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Word-by-word mode: a line's time, then pairs of a time and its lyrics. */
+#word-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.word-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The focused box's ring is drawn above its neighbour, not hidden under it. */
+.word-row input:focus,
+.timing-unit input:focus {
+  position: relative;
+  z-index: 1;
+}
+
+.word-row input {
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.word-row .word-line-time {
+  width: 6.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.word-row .word-time {
+  width: 5.6rem;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.word-row input.invalid {
+  background: var(--error-background);
+  border-color: var(--error);
+}
+
+.word-row button.word-remove {
+  margin: 0 0 0 auto;
+  font-size: 1.25rem;
+}
+
+/* Timing mode: the song and the stamp button stay in view while scrolling. */
+.timing-player {
+  position: sticky;
+  /* Just below the maker's toolbar, whose height main.ts measures. */
+  top: var(--maker-toolbar-height, 0px);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.timing-song {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#timing-song-name {
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+#timing-audio {
+  width: 100%;
+}
+
+.timing-buttons {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+#timing-undo {
+  margin: 0;
+  min-height: 52px;
+}
+
+#timing-stamp {
+  flex: 1 1 auto;
+  min-height: 52px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#timing-status {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+#timing-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One line: its number, then each character with its time above it. */
+.timing-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.timing-line-number {
+  min-width: 2rem;
+  padding-bottom: 8px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.timing-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.timing-unit input {
+  width: 5.2rem;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text-soft);
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+/* Without manual editing a time can be read but not clicked into. */
+.timing-unit input[readonly] {
+  color: var(--text-soft);
+  opacity: 0.6;
+  background: transparent;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.timing-unit input.invalid {
+  color: var(--error);
+  background: var(--error-background);
+  border-color: var(--error);
+}
+
+.timing-unit button {
+  min-height: 44px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 1.25rem;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* A character with a time is shown fully; one still waiting is soft. */
+.timing-unit:not(.timed) button {
+  color: var(--text-soft);
+}
+
+/* The character the next press will time. */
+.timing-unit.next button {
+  border-color: var(--accent);
+}
+
+/* The character ← and → move, the one timed or clicked last. */
+.timing-unit.chosen button {
+  background: var(--check-background);
+}
+
+/* The maker's preview has room only beside the rows, on a wide screen. */
+.maker-preview-card {
+  display: none;
+}
+
+#maker-preview .bad-time {
+  color: var(--error);
+  background: var(--error-background);
+}
+
+#maker-preview .hint {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .maker-columns,
+  .maker-row {
+    grid-template-columns: 6.5rem 1fr 44px;
+  }
+}
+
+/*
+ * On a computer screen both pages use the width. The merger has files and
+ * settings on the left and the result with its preview and editors on the
+ * right; the maker has the rows on the left and the preview on the right.
+ * Below this width nothing here applies, so the phone layout is unchanged.
+ */
+@media (min-width: 64rem) {
+  .app {
+    max-width: 1440px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .merger-columns,
+  .maker-layout {
+    display: grid;
+    grid-template-columns: minmax(20rem, 28rem) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* The maker's rows need room for a time and a whole line of lyrics. */
+  .maker-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .maker-preview-card {
+    display: block;
+  }
+
+  /* A taller preview and editor, filling the screen below the result
+     buttons, so more of the song is visible at once. */
+  #preview,
+  #maker-preview {
+    max-height: max(24rem, calc(100vh - 20rem));
+  }
+
+  #manual-editor {
+    height: max(24rem, calc(100vh - 22rem));
+  }
+}

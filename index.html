@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lyrics Merger</title>
+    <!-- What lets the app be installed: its name and icons, and on iPhones
+         the home screen icon and title. -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="歌词合并器" />
+    <meta name="theme-color" content="#2f5f8a" />
+    <script>
+      // Applies a saved light or dark choice before the page is drawn, so it
+      // does not flash in the other theme. src/main.ts does everything else.
+      try {
+        const saved = localStorage.getItem("lyrics-merger-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch {
+        // Storage is unavailable; the theme follows the system.
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Text marked with data-i18n is filled in from src/i18n.ts. -->
+    <main class="app">
+      <header>
+        <div class="title-row">
+          <div class="title-group">
+            <!-- Switches between the two pages, merging and making lyrics. -->
+            <div
+              class="switch vertical"
+              id="page-switch"
+              role="group"
+              data-i18n-aria-label="pageSwitch"
+            >
+              <button
+                type="button"
+                data-page-choice="merger"
+                data-i18n="pageMerger"
+              ></button>
+              <button
+                type="button"
+                data-page-choice="maker"
+                data-i18n="pageMaker"
+              ></button>
+            </div>
+            <h1 id="page-title"></h1>
+          </div>
+          <div class="switches">
+            <div
+              class="switch"
+              id="theme-switch"
+              role="group"
+              data-i18n-aria-label="themeSwitch"
+            >
+              <button
+                type="button"
+                data-theme-choice="auto"
+                data-i18n="themeAuto"
+              ></button>
+              <button
+                type="button"
+                data-theme-choice="light"
+                data-i18n="themeLight"
+              ></button>
+              <button
+                type="button"
+                data-theme-choice="dark"
+                data-i18n="themeDark"
+              ></button>
+            </div>
+            <div
+              class="switch"
+              id="language-switch"
+              role="group"
+              data-i18n-aria-label="languageSwitch"
+            ></div>
+            <!-- Shown once the page has loaded, unless the app is already running
+                 installed. -->
+            <button
+              type="button"
+              class="secondary"
+              id="open-install"
+              data-i18n="installApp"
+              hidden
+            ></button>
+            <button
+              type="button"
+              class="secondary"
+              id="open-help"
+              data-i18n="help"
+            ></button>
+            <!-- A gear takes less room than a word; its name is read aloud
+                 and shown when hovered. -->
+            <button
+              type="button"
+              class="secondary icon-button"
+              id="open-settings"
+              data-i18n-aria-label="settings"
+              data-i18n-title="settings"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill-rule="evenodd"
+                  d="M19.83 9.58 L22.35 10.22 L22.35 13.78 L19.83 14.42 L19.25 15.83 L20.57 18.06 L18.06 20.57 L15.83 19.25 L14.42 19.83 L13.78 22.35 L10.22 22.35 L9.58 19.83 L8.17 19.25 L5.94 20.57 L3.43 18.06 L4.75 15.83 L4.17 14.42 L1.65 13.78 L1.65 10.22 L4.17 9.58 L4.75 8.17 L3.43 5.94 L5.94 3.43 L8.17 4.75 L9.58 4.17 L10.22 1.65 L13.78 1.65 L14.42 4.17 L15.83 4.75 L18.06 3.43 L20.57 5.94 L19.25 8.17 Z M15.5 12 A3.5 3.5 0 1 0 8.5 12 A3.5 3.5 0 1 0 15.5 12 Z"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="merger-page">
+        <p class="intro" data-i18n="intro"></p>
+
+        <!-- Side by side on a wide screen (see .merger-columns in
+             style.css); stacked as before on a phone. -->
+        <div class="merger-columns">
+          <div class="merger-inputs">
+            <section class="card" aria-labelledby="files-heading">
+              <h2 id="files-heading" data-i18n="filesHeading"></h2>
+              <p class="hint" data-i18n="filesHint"></p>
+
+              <div class="slot" data-slot="original">
+                <label for="file-original" data-i18n="originalLabel"></label>
+                <input type="file" id="file-original" />
+                <p class="slot-status" id="status-original"></p>
+              </div>
+
+              <div class="slot" data-slot="translation">
+                <label
+                  for="file-translation"
+                  data-i18n="translationLabel"
+                ></label>
+                <input type="file" id="file-translation" />
+                <p class="slot-status" id="status-translation"></p>
+              </div>
+
+              <div class="pronunciation-row">
+                <label class="check">
+                  <input type="checkbox" id="include-pronunciation" />
+                  <span data-i18n="includePronunciation"></span>
+                </label>
+                <button
+                  type="button"
+                  class="secondary"
+                  id="generate-romaji"
+                  data-i18n="generateRomaji"
+                ></button>
+              </div>
+              <p class="slot-status error" id="generate-error" hidden></p>
+
+              <div
+                class="slot"
+                data-slot="pronunciation"
+                id="slot-pronunciation"
+                hidden
+              >
+                <label
+                  for="file-pronunciation"
+                  data-i18n="pronunciationLabel"
+                ></label>
+                <input type="file" id="file-pronunciation" />
+                <p class="slot-status" id="status-pronunciation"></p>
+              </div>
+
+              <div
+                class="message warning same-file-warning"
+                id="same-file-warning"
+                role="status"
+                hidden
+              ></div>
+            </section>
+
+            <section class="card" aria-labelledby="tolerance-heading">
+              <h2 id="tolerance-heading" data-i18n="toleranceHeading"></h2>
+              <div class="tolerance-row">
+                <label for="tolerance" data-i18n="toleranceBefore"></label>
+                <input
+                  type="text"
+                  id="tolerance"
+                  value="00:00.50"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <span data-i18n="toleranceAfter"></span>
+              </div>
+              <p
+                class="field-error"
+                id="tolerance-error"
+                data-i18n="toleranceError"
+                hidden
+              ></p>
+            </section>
+
+            <!-- Shown only when a chosen file is timed word by word. It has no
+                 step number, so the steps do not skip one when it is hidden. -->
+            <section
+              class="card"
+              id="word-times-card"
+              aria-labelledby="word-times-heading"
+              hidden
+            >
+              <h2 id="word-times-heading" data-i18n="wordTimesHeading"></h2>
+              <p class="hint" data-i18n="wordTimesHint"></p>
+              <label class="check">
+                <input type="checkbox" id="strip-word-times" />
+                <span data-i18n="stripWordTimes"></span>
+              </label>
+            </section>
+          </div>
+
+          <div class="merger-output">
+            <section class="card" aria-labelledby="result-heading">
+              <h2 id="result-heading" data-i18n="resultHeading"></h2>
+              <p id="result-status" role="status"></p>
+              <div class="example-offer" id="example-offer" hidden>
+                <p class="hint" data-i18n="exampleOffer"></p>
+                <button
+                  type="button"
+                  class="secondary try-example"
+                  data-i18n="tryExample"
+                ></button>
+              </div>
+              <div id="warnings"></div>
+              <div class="result-actions" id="result-actions" hidden>
+                <button
+                  type="button"
+                  id="download"
+                  data-i18n="download"
+                ></button>
+                <div
+                  class="switch"
+                  id="edit-switch"
+                  role="group"
+                  data-i18n-aria-label="editSwitch"
+                >
+                  <button
+                    type="button"
+                    data-edit-mode="view"
+                    data-i18n="editView"
+                  ></button>
+                  <button
+                    type="button"
+                    data-edit-mode="simple"
+                    data-i18n="editSimple"
+                  ></button>
+                  <button
+                    type="button"
+                    data-edit-mode="manual"
+                    data-i18n="editManual"
+                  ></button>
+                </div>
+              </div>
+              <p class="save-status" id="save-status" role="status" hidden></p>
+              <div class="edit-bar" id="edit-bar" hidden>
+                <p id="edit-hint" role="status"></p>
+                <div class="edit-buttons">
+                  <button
+                    type="button"
+                    class="secondary"
+                    id="split"
+                    data-i18n="split"
+                  ></button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    id="mark-notice"
+                    aria-pressed="false"
+                    data-i18n="markNotice"
+                  ></button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    id="mark-standalone"
+                    aria-pressed="false"
+                    data-i18n="markStandalone"
+                  ></button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    id="undo"
+                    data-i18n="undo"
+                  ></button>
+                </div>
+              </div>
+              <!-- Opens by itself the first time Simple edit is used. -->
+              <details
+                class="message check-request guide"
+                id="simple-guide"
+                hidden
+              >
+                <summary data-i18n="guideTitle"></summary>
+                <ol>
+                  <li data-i18n="guidePair"></li>
+                  <li data-i18n="guideSplit"></li>
+                  <li data-i18n="guideNotice"></li>
+                  <li data-i18n="guideStandalone"></li>
+                  <li data-i18n="guideUndo"></li>
+                </ol>
+                <p data-i18n="guideExample"></p>
+                <div class="guide-example">
+                  <div class="guide-step">
+                    <span class="guide-label" data-i18n="guideBefore"></span>
+                    <div class="lrc-block">
+                      <span class="lrc-line">[00:09.80]3</span>
+                    </div>
+                    <div class="lrc-block left-out">
+                      <span
+                        class="block-tag"
+                        data-i18n="guideLeftOutTag"
+                      ></span>
+                      <span class="lrc-line"
+                        >[00:11.40]<span data-i18n="guideThree"></span
+                      ></span>
+                    </div>
+                  </div>
+                  <div class="guide-step">
+                    <span class="guide-label" data-i18n="guideAfter"></span>
+                    <div class="lrc-block just-paired">
+                      <span class="lrc-line">[00:09.80]3</span>
+                      <span class="lrc-line"
+                        >[00:09.80]<span data-i18n="guideThree"></span
+                      ></span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="secondary try-example"
+                  data-i18n="tryExample"
+                ></button>
+              </details>
+              <div
+                id="preview"
+                tabindex="0"
+                role="region"
+                data-i18n-aria-label="previewLabel"
+                hidden
+              ></div>
+              <div class="manual-edit" id="manual-edit" hidden>
+                <label
+                  for="manual-editor"
+                  class="hint"
+                  data-i18n="manualHint"
+                ></label>
+                <textarea
+                  id="manual-editor"
+                  spellcheck="false"
+                  autocomplete="off"
+                  data-i18n-aria-label="manualEditorLabel"
+                ></textarea>
+                <div id="format-problems" role="status"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div id="maker-page" hidden>
+        <p class="intro" data-i18n="makerIntro"></p>
+        <div class="maker-layout">
+          <section class="card" aria-labelledby="maker-heading">
+            <h2 id="maker-heading" data-i18n="makerHeading"></h2>
+            <div class="maker-toolbar" id="maker-toolbar">
+              <!-- Typing line by line, or timing each character to a song. -->
+              <div
+                class="switch"
+                id="maker-mode-switch"
+                role="group"
+                data-i18n-aria-label="makerModeSwitch"
+              >
+                <button
+                  type="button"
+                  data-maker-mode="lines"
+                  data-i18n="makerModeLines"
+                ></button>
+                <button
+                  type="button"
+                  data-maker-mode="words"
+                  data-i18n="makerModeWords"
+                ></button>
+                <button
+                  type="button"
+                  data-maker-mode="timing"
+                  data-i18n="makerModeTiming"
+                ></button>
+              </div>
+              <label class="button secondary file-button">
+                <span data-i18n="makerImport"></span>
+                <input type="file" id="maker-import" accept=".lrc,.txt" />
+              </label>
+              <!-- Up here so clearing a long song needs no scrolling. -->
+              <button
+                type="button"
+                class="secondary"
+                id="maker-clear"
+                data-i18n="makerClear"
+              ></button>
+            </div>
+            <p
+              class="field-error"
+              id="maker-import-error"
+              role="status"
+              hidden
+            ></p>
+            <div id="maker-lines-mode">
+              <p class="hint" data-i18n="makerHint"></p>
+              <!-- Optional; only the boxes filled in become tag lines. -->
+              <div class="maker-tags" id="maker-tags">
+                <label for="maker-tag-ti" data-i18n="makerTagTitle"></label>
+                <input
+                  type="text"
+                  id="maker-tag-ti"
+                  data-tag="ti"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <label for="maker-tag-ar" data-i18n="makerTagArtist"></label>
+                <input
+                  type="text"
+                  id="maker-tag-ar"
+                  data-tag="ar"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <label for="maker-tag-al" data-i18n="makerTagAlbum"></label>
+                <input
+                  type="text"
+                  id="maker-tag-al"
+                  data-tag="al"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <label for="maker-tag-by" data-i18n="makerTagAuthor"></label>
+                <input
+                  type="text"
+                  id="maker-tag-by"
+                  data-tag="by"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <p class="hint" data-i18n="makerTagsHint"></p>
+              <div class="maker-columns" aria-hidden="true">
+                <span data-i18n="makerTimeColumn"></span>
+                <span data-i18n="makerTextColumn"></span>
+              </div>
+              <ol id="maker-rows"></ol>
+              <button
+                type="button"
+                class="secondary"
+                id="maker-add-row"
+                data-i18n="makerAddRow"
+              ></button>
+            </div>
+            <div id="maker-words-mode" hidden>
+              <p class="hint" data-i18n="wordsHint"></p>
+              <ol id="word-rows"></ol>
+              <button
+                type="button"
+                class="secondary"
+                id="word-add-row"
+                data-i18n="makerAddRow"
+              ></button>
+            </div>
+            <div id="maker-timing-mode" hidden>
+              <p class="hint" data-i18n="timingHint"></p>
+              <!-- Stays in view while the lines scroll beneath it. -->
+              <div class="timing-player">
+                <div class="timing-song">
+                  <label class="button secondary file-button">
+                    <span data-i18n="timingChooseSong"></span>
+                    <input type="file" id="timing-song" accept="audio/*" />
+                  </label>
+                  <span id="timing-song-name" data-i18n="timingNoSong"></span>
+                </div>
+                <audio id="timing-audio" controls preload="auto"></audio>
+                <div class="timing-buttons">
+                  <button type="button" id="timing-stamp"></button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    id="timing-undo"
+                    data-i18n="timingUndo"
+                  ></button>
+                </div>
+                <!-- Off, the time boxes can only be read, so a stray click or
+                     key never changes a time by mistake. -->
+                <label class="check">
+                  <input type="checkbox" id="timing-manual" />
+                  <span data-i18n="timingManual"></span>
+                </label>
+                <p class="hint" id="timing-status" role="status" hidden></p>
+              </div>
+              <ol id="timing-lines"></ol>
+              <p
+                class="hint"
+                id="timing-empty"
+                data-i18n="timingEmpty"
+                hidden
+              ></p>
+            </div>
+            <div class="maker-actions">
+              <button
+                type="button"
+                id="maker-save"
+                data-i18n="makerSave"
+              ></button>
+            </div>
+            <p class="field-error" id="maker-error" role="status" hidden></p>
+            <p
+              class="save-status"
+              id="maker-save-status"
+              role="status"
+              hidden
+            ></p>
+          </section>
+          <!-- Shown only on a wide screen; see .maker-preview-card in style.css. -->
+          <section
+            class="card maker-preview-card"
+            aria-labelledby="maker-preview-heading"
+          >
+            <h2 id="maker-preview-heading" data-i18n="makerPreviewHeading"></h2>
+            <p class="hint" data-i18n="makerPreviewHint"></p>
+            <div
+              id="maker-preview"
+              tabindex="0"
+              role="region"
+              data-i18n-aria-label="makerPreviewHeading"
+            ></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <!-- Asks on the first visit which page to open. -->
+    <dialog id="page-chooser" aria-labelledby="chooser-title">
+      <h2 id="chooser-title" data-i18n="chooserTitle"></h2>
+      <div class="chooser-options">
+        <button type="button" class="chooser-option" data-page-choice="merger">
+          <strong data-i18n="title"></strong>
+          <span data-i18n="chooserMergerDetail"></span>
+        </button>
+        <button type="button" class="chooser-option" data-page-choice="maker">
+          <strong data-i18n="makerTitle"></strong>
+          <span data-i18n="chooserMakerDetail"></span>
+        </button>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="remember-page" />
+        <span data-i18n="chooserRemember"></span>
+      </label>
+      <p class="hint" data-i18n="chooserHint"></p>
+    </dialog>
+    <!-- Asks before an action that loses edits or saves a broken file. -->
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+      <h2 id="confirm-title" data-i18n="discardTitle"></h2>
+      <p id="confirm-body"></p>
+      <div class="dialog-actions">
+        <button
+          type="button"
+          class="secondary"
+          id="confirm-cancel"
+          data-i18n="cancel"
+        ></button>
+        <button type="button" id="confirm-proceed"></button>
+      </div>
+    </dialog>
+    <!-- Generating romaji for word-by-word lyrics asks whether to keep their
+         time tags, until "don't ask again" is ticked. -->
+    <dialog id="romaji-dialog" aria-labelledby="romaji-title">
+      <h2 id="romaji-title" data-i18n="generateRomaji"></h2>
+      <p id="romaji-body"></p>
+      <p data-i18n="romajiWordTimesQuestion"></p>
+      <label class="check">
+        <input type="checkbox" id="romaji-word-times" />
+        <span data-i18n="romajiWordTimes"></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="romaji-dont-ask" />
+        <span data-i18n="romajiDontAsk"></span>
+      </label>
+      <div class="dialog-actions">
+        <button
+          type="button"
+          class="secondary"
+          id="romaji-cancel"
+          data-i18n="cancel"
+        ></button>
+        <button
+          type="button"
+          id="romaji-proceed"
+          data-i18n="generateRomaji"
+        ></button>
+      </div>
+    </dialog>
+    <!-- Changes take effect only when Save is pressed. -->
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <h2 id="settings-title" data-i18n="settings"></h2>
+      <h3 data-i18n="settingsRomajiHeading"></h3>
+      <label class="check">
+        <input type="checkbox" id="setting-skip-credit-lines" />
+        <span data-i18n="settingSkipCreditLines"></span>
+      </label>
+      <p class="hint" data-i18n="settingSkipCreditLinesHint"></p>
+      <label class="check">
+        <input type="checkbox" id="setting-word-timed-romaji" />
+        <span data-i18n="settingWordTimedRomaji"></span>
+      </label>
+      <p class="hint" data-i18n="settingWordTimedRomajiHint"></p>
+      <h3 data-i18n="settingsStartHeading"></h3>
+      <label class="check">
+        <input type="checkbox" id="setting-ask-start-page" />
+        <span data-i18n="settingAskStartPage"></span>
+      </label>
+      <div class="dialog-actions">
+        <button
+          type="button"
+          class="secondary"
+          id="settings-cancel"
+          data-i18n="cancel"
+        ></button>
+        <button type="button" id="settings-save" data-i18n="save"></button>
+      </div>
+    </dialog>
+    <!-- Shown by the Install button when the browser has no install window
+         to open, as on iPhones: the steps to install by hand. -->
+    <dialog id="install-dialog" aria-labelledby="install-title">
+      <h2 id="install-title" data-i18n="installTitle"></h2>
+      <p id="install-steps"></p>
+      <div class="dialog-actions">
+        <button
+          type="button"
+          id="close-install"
+          data-i18n="installClose"
+        ></button>
+      </div>
+    </dialog>
+    <!-- Text marked with data-help follows this window's own language switch. -->
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <div class="title-row">
+        <h2 id="help-title" data-help="title"></h2>
+        <div class="switch" id="help-language-switch" role="group"></div>
+      </div>
+      <h3 data-help="useHeading"></h3>
+      <ol>
+        <li data-help="useFiles"></li>
+        <li data-help="useTime"></li>
+        <li data-help="useResult"></li>
+      </ol>
+      <h3 data-help="mergeHeading"></h3>
+      <ul>
+        <li data-help="mergeMatched"></li>
+        <li data-help="mergeLeftOut"></li>
+      </ul>
+      <h3 data-help="warningHeading"></h3>
+      <ul>
+        <li data-help="warningChanges"></li>
+        <li data-help="warningManual"></li>
+      </ul>
+      <p class="hint" data-help="reminder"></p>
+      <label class="check">
+        <input type="checkbox" id="hide-help" />
+        <span data-help="hide"></span>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="close-help" data-help="close"></button>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
